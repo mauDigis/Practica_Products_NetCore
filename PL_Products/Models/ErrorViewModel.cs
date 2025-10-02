@@ -1,4 +1,4 @@
-namespace ProductsAPI.Models
+namespace PL_Products.Models
 {
     public class ErrorViewModel
     {

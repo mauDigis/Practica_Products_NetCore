@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using ProductsAPI.Models;
+using PL_Products.Models;
 using System.Diagnostics;
 
-namespace ProductsAPI.Controllers
+namespace PL_Products.Controllers
 {
     public class HomeController : Controller
     {

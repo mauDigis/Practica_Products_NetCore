@@ -21,7 +21,21 @@ namespace BL
                     var queryResult = (from ProductsDb in context.Products
                                        join SupplierDb in context.Suppliers on ProductsDb.SupplierId equals SupplierDb.SupplierId
                                        join CategoryDb in context.Categories on ProductsDb.CategoryId equals CategoryDb.CategoryId
-                                       select ProductsDb).ToList();
+                                       select new 
+                                       {
+                                           ProductsDb.ProductId,
+                                           ProductsDb.ProductName,
+                                           ProductsDb.Supplier.SupplierId,
+                                           ProductsDb.Supplier.CompanyName,
+                                           ProductsDb.Category.CategoryId,
+                                           ProductsDb.Category.CategoryName,
+                                           ProductsDb.QuantityPerUnit,
+                                           ProductsDb.UnitPrice,
+                                           ProductsDb.UnitsInStock,
+                                           ProductsDb.UnitsOnOrder,
+                                           ProductsDb.ReorderLevel,
+                                           ProductsDb.Discontinued,
+                                       }).ToList();
 
                     if (queryResult != null)
                     {
@@ -35,12 +49,12 @@ namespace BL
                             products.ProductName = productDB.ProductName;
 
                             products.Supplier = new ML.Supplier();
-                            products.Supplier.SupplierID = productDB.SupplierId.Value;
-                            products.Supplier.CompanyName = productDB.Supplier.CompanyName;
+                            products.Supplier.SupplierID = productDB.SupplierId;
+                            products.Supplier.CompanyName = productDB.CompanyName;
 
                             products.Category = new ML.Category();
-                            products.Category.CategoryID = productDB.CategoryId.Value;
-                            products.Category.CategoryName = productDB.Category.CategoryName;
+                            products.Category.CategoryID = productDB.CategoryId;
+                            products.Category.CategoryName = productDB.CategoryName;
 
                             products.QuantityPerUnit = productDB.QuantityPerUnit;
                             products.UnitPrice = productDB.UnitPrice.Value;
@@ -124,12 +138,19 @@ namespace BL
             try
             {
                 DL.NorthwindContext context = new DL.NorthwindContext();
-                
-                var queryResult = context.Products.FromSqlInterpolated(
-                    $"EXECUTE ProductsAdd @ProductName={product.ProductName}, @SupplierID={product.Supplier.SupplierID}, @CategoryID={product.Category.CategoryID}, @QuantityPerUnit={product.QuantityPerUnit}, @UnitPrice={product.UnitPrice}, @UnitsInStock={product.UnitsInStock}, @UnitsOnOrder={product.UnitsOnOrder}, @ReorderLevel={product.ReorderLevel}, @Discontinued={product.Discontinued}")
-                    .ToList();
+
+                int queryResult = context.Database.ExecuteSqlInterpolated(
+                    $@"EXECUTE ProductsAdd @ProductName={product.ProductName}, 
+                    @SupplerID={product.Supplier.SupplierID}, 
+                    @CategoryID={product.Category.CategoryID}, 
+                    @QuantityPerUnit={product.QuantityPerUnit}, 
+                    @UnitPrice={product.UnitPrice}, 
+                    @UnitsInStock={product.UnitsInStock}, 
+                    @UnitsOnOrder={product.UnitsOnOrder}, 
+                    @ReorderLevel={product.ReorderLevel}, 
+                    @Discontinued={product.Discontinued}");
               
-                if (queryResult.Count > 0)
+                if (queryResult > 0)
                 {
                     resultAdd.Correct = true;
                 }
@@ -150,64 +171,72 @@ namespace BL
         }
         public static ML.Result UpdateSPEF(ML.Products product)
         {
-            ML.Result resultAdd = new ML.Result();
+            ML.Result resultUpdate = new ML.Result();
 
             try
             {
                 DL.NorthwindContext context = new DL.NorthwindContext();
 
-                var queryResult = context.Products.FromSqlInterpolated(
-                   $"EXECUTE ProducstUpdate @ProductID={product.ProductID}, @ProductName={product.ProductName}, @SupplierID={product.Supplier.SupplierID}, @CategoryID={product.Category.CategoryID}, @QuantityPerUnit={product.QuantityPerUnit}, @UnitPrice={product.UnitPrice}, @UnitsInStock={product.UnitsInStock}, @UnitsOnOrder={product.UnitsOnOrder}, @ReorderLevel={product.ReorderLevel}, @Discontinued={product.Discontinued}")
-                   .ToList();
+                int queryResult = context.Database.ExecuteSqlInterpolated(
+                   $@"EXECUTE ProducstUpdate @ProductID={product.ProductID}, 
+                    @ProductName={product.ProductName}, 
+                    @SupplerID={product.Supplier.SupplierID}, 
+                    @CategoryID={product.Category.CategoryID}, 
+                    @QuantityPerUnit={product.QuantityPerUnit}, 
+                    @UnitPrice={product.UnitPrice}, 
+                    @UnitsInStock={product.UnitsInStock}, 
+                    @UnitsOnOrder={product.UnitsOnOrder}, 
+                    @ReorderLevel={product.ReorderLevel}, 
+                    @Discontinued={product.Discontinued}");
 
-                if (queryResult.Count > 0)
+                if (queryResult > 0)
                 {
-                    resultAdd.Correct = true;
+                    resultUpdate.Correct = true;
                 }
                 else
                 {
-                    resultAdd.Correct = false;
+                    resultUpdate.Correct = false;
                 }
 
             }
             catch (Exception e)
             {
-                resultAdd.Correct = false;
-                resultAdd.ErrorMessage = e.Message;
-                resultAdd.Ex = e;
+                resultUpdate.Correct = false;
+                resultUpdate.ErrorMessage = e.Message;
+                resultUpdate.Ex = e;
             }
 
-            return resultAdd;
+            return resultUpdate;
         }
         public static ML.Result DeleteSPEF(int ProductID)
         {
-            ML.Result resultAdd = new ML.Result();
+            ML.Result resultDelete = new ML.Result();
 
             try
             {
                 DL.NorthwindContext context = new DL.NorthwindContext();
 
-                var queryResult = context.Products.FromSqlInterpolated(
-                $"EXECUTE ProducstDelete @ProductID={ProductID}")
-                .ToList();
+                int queryResult = context.Database.ExecuteSqlInterpolated(
+                $@"EXECUTE ProducstDelete 
+                 @ProductID = {ProductID}");
 
-                if (queryResult.Count > 0)
+                if (queryResult > 0)
                 {
-                    resultAdd.Correct = true;
+                    resultDelete.Correct = true;
                 }
                 else
                 {
-                    resultAdd.Correct = false;
+                    resultDelete.Correct = false;
                 }
             }
             catch (Exception e)
             {
-                resultAdd.Correct = false;
-                resultAdd.ErrorMessage = e.Message;
-                resultAdd.Ex = e;
+                resultDelete.Correct = false;
+                resultDelete.ErrorMessage = e.Message;
+                resultDelete.Ex = e;
             }
 
-            return resultAdd;
+            return resultDelete;
         }
     }
 }
